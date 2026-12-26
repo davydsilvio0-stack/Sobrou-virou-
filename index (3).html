@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="y3qXNoZTmfgWXu4UwH-_m63HHCAVp9_NbE6c7r-J5XY" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sobrou, virou</title>
+<meta name="claude:search" content="Site de receitas simples em português para aproveitar o que há em casa. A pessoa toca nos ingredientes que tem e vê quais pratos pode fazer, com modo de preparo. Ideias contra o desperdício.">
+<style>
+:root{color-scheme:light;--bg:#e4f0df;--card:#fff;--ink:#183524;--soft:#47604f;--line:#a9c5ad;--hot:#c2185b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11251a;--card:#1c3728;--ink:#eef7ee;--soft:#bdd3c2;--line:#3f624b;--hot:#ff8fbb}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11251a;--card:#1c3728;--ink:#eef7ee;--soft:#bdd3c2;--line:#3f624b;--hot:#ff8fbb}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:38rem;margin:auto;padding:1rem}
+h1{font:700 3rem/1 Georgia,serif;color:var(--hot);margin:.6rem 0}
+#ings{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+button{font:inherit;padding:.5rem .9rem;border-radius:2rem;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--hot);background:var(--hot);color:var(--card)}
+article{background:var(--card);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem}
+h2{font:700 1.35rem Georgia,serif;margin:0}
+summary{font-weight:700;cursor:pointer;padding:.4rem 0}li{margin:.4rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}input{width:100%;font:inherit;padding:.7rem;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+select,textarea{width:100%;font:inherit;padding:.6rem;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}form>*{margin-top:.5rem}
+article img{display:block;max-width:100%;border-radius:8px;margin:.5rem 0}a{color:var(--hot);font-weight:700}
+#cook{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(1rem + env(safe-area-inset-top,0px)) 1rem calc(1rem + env(safe-area-inset-bottom,0px));z-index:5}#cook[hidden]{display:none}#step{font-size:1.7rem;color:var(--ink)}#clock{font-size:3rem;margin:.4rem 0}
+[hidden]{display:none!important}
+p,small{color:var(--soft);margin:.3rem 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Sobrou, virou</h1>
+<button id="theme">Trocar tema</button><nav class="row" id="tabs" aria-label="Seções"></nav>
+<p>Toque no que você tem em casa. As receitas mais próximas aparecem primeiro. Sal, óleo, água e temperos ficam por sua conta.</p>
+<div id="ings"></div>
+<input id="q" type="search" placeholder="Buscar receita pelo nome" aria-label="Buscar receita pelo nome">
+<div class="row" id="cats"></div>
+<div class="row"><button id="fast" aria-pressed="false">Até 20 min</button><button id="favs" aria-pressed="false">Favoritas</button><button id="meat" aria-pressed="false">Sem carne</button><button id="milk" aria-pressed="false">Sem leite</button></div>
+<article><details><summary id="ltit"></summary><ul id="shop"></ul><div class="row"><button id="copy">Copiar lista</button><button id="clear">Limpar lista</button></div><a id="wa" target="_blank" rel="noopener">Enviar no WhatsApp</a><textarea id="txt" rows="5" hidden aria-label="Lista para copiar"></textarea></details></article>
+<div class="row"><button id="rand">O que faço hoje?</button></div>
+<article><details><summary>Cardápio da semana</summary><div id="week"></div><p>Os ingredientes que faltam entram na lista de compras.</p><button id="wclear">Limpar cardápio</button></details></article>
+<div id="list"></div>
+<article id="valid"><h2>Usar primeiro</h2><form id="vform"><input name="n" required placeholder="Alimento" aria-label="Alimento"><input name="d" type="date" required aria-label="Data de validade"><button>Anotar validade</button></form><ul id="vlist"></ul></article>
+<article><details><summary>Cópia de segurança</summary><p>Copie o texto e guarde numa mensagem. No outro celular, cole aqui e toque em Restaurar. As fotos não vão junto.</p><textarea id="bk" rows="4" aria-label="Texto da cópia de segurança"></textarea><div class="row"><button id="bmake">Gerar cópia</button><button id="bload">Restaurar</button></div><p id="bmsg" role="status"></p></details></article>
+<article><details><summary>Cadastrar minha receita</summary><form id="form">
+<input name="n" required placeholder="Nome do prato">
+<input name="i" required placeholder="Ingredientes, separados por vírgula">
+<input name="m" type="number" min="1" required placeholder="Tempo em minutos">
+<input name="po" type="number" min="1" required placeholder="Rende quantas porções">
+<input name="q" required placeholder="Quantidades: 2 ovos, 1 xícara de leite">
+<textarea name="st" rows="4" required placeholder="Um passo por linha"></textarea>
+<select name="c" aria-label="Categoria"><option>Almoço</option><option>Café da manhã</option><option>Jantar</option><option>Lanche</option></select>
+<button>Salvar receita</button><p id="fmsg" role="status"></p></form></details></article>
+<article><details><summary>Faltou um ingrediente?</summary><ul><li>Farinha de trigo na panqueca: aveia triturada.</li><li>Leite: bebida vegetal.</li><li>Atum: sardinha.</li><li>Linguiça ou carne moída: frango cozido desfiado.</li><li>Mandioca no escondidinho: batata.</li><li>Queijo de forno: ricota temperada (não derrete igual).</li></ul><p>Com alergia, confira sempre o rótulo.</p></details></article>
+<p>Segurança: guarde as sobras na geladeira logo após a refeição e descarte o que tiver cheiro, cor ou textura estranhos.</p>
+</main>
+<div id="cook" hidden role="dialog" aria-modal="true"><button id="close">Sair do modo cozinha</button><h2 id="ctit"></h2><small id="cnum"></small><p id="step"></p>
+<div class="row"><button id="prev">Anterior</button><button id="next">Próximo</button></div>
+<input id="min" type="number" min="1" aria-label="Minutos do cronômetro"><div class="row"><button id="go">Iniciar cronômetro</button></div><p id="clock" role="status"></p></div>
+<script>
+const R=[["Bolinho de arroz", ["arroz", "ovo", "farinha", "queijo"], "30 min, rende 4 porções", "2 xícaras de arroz cozido, 1 ovo, 3 colheres de farinha de trigo, ½ xícara de queijo ralado", ["Misture tudo numa tigela.", "Se estiver mole, junte mais 1 colher de farinha.", "Faça bolinhas com duas colheres.", "Frite em óleo quente até dourar, ou asse a 200 °C por 20 minutos, virando na metade."]], ["Arroz de forno", ["arroz", "queijo", "tomate", "frango"], "35 min, rende 4 porções", "3 xícaras de arroz cozido, 2 xícaras de frango cozido desfiado, 2 tomates, 1 xícara de queijo", ["Aqueça o forno a 200 °C.", "Pique os tomates.", "Misture arroz, frango e tomate numa forma.", "Cubra com o queijo.", "Asse por 20 minutos, até borbulhar."]], ["Omelete de geladeira", ["ovo", "queijo", "tomate"], "10 min, rende 1 porção", "2 ovos, 2 colheres de queijo, ½ tomate", ["Bata os ovos com uma pitada de sal.", "Pique o tomate.", "Unte a frigideira e despeje os ovos em fogo baixo.", "Espalhe tomate e queijo.", "Quando firmar, dobre e deixe mais 1 minuto."]], ["Torrada francesa", ["pão", "ovo", "leite"], "15 min, rende 2 porções", "4 fatias de pão, 1 ovo, ½ xícara de leite", ["Bata o ovo com o leite num prato fundo.", "Molhe rapidamente os dois lados do pão.", "Doure em frigideira untada, 2 a 3 minutos de cada lado."]], ["Sopa de legumes com frango", ["frango", "batata", "cenoura", "tomate"], "45 min, rende 4 porções", "300 g de frango cru em cubos, 2 batatas, 1 cenoura, 1 tomate, 1 litro de água", ["Corte os legumes em cubos.", "Doure o frango na panela com um fio de óleo.", "Junte o tomate e refogue 3 minutos.", "Acrescente batata, cenoura, água e sal.", "Cozinhe por 25 minutos, até o frango não ter parte rosada."]], ["Purê dourado", ["batata", "leite", "queijo"], "40 min, rende 4 porções", "4 batatas, ½ xícara de leite, ½ xícara de queijo", ["Cozinhe as batatas em água por 20 minutos, até o garfo entrar fácil.", "Escorra e amasse ainda quentes.", "Misture o leite e o sal.", "Ponha numa forma, cubra com queijo e asse a 200 °C por 10 minutos."]], ["Vitamina de banana", ["banana", "leite"], "5 min, rende 2 porções", "2 bananas maduras, 2 xícaras de leite gelado", ["Descasque e corte as bananas.", "Bata com o leite por 1 minuto.", "Sirva na hora."]], ["Panqueca de banana", ["banana", "ovo", "farinha"], "15 min, rende 2 porções", "1 banana madura, 1 ovo, 3 colheres de farinha de trigo", ["Amasse a banana com um garfo.", "Misture o ovo e a farinha.", "Unte a frigideira em fogo baixo.", "Despeje pequenas porções e vire quando surgirem bolhas.", "Doure o outro lado."]], ["Farofa rica", ["farinha", "ovo", "cenoura"], "15 min, rende 4 porções", "1 xícara de farinha de mandioca, 2 ovos, 1 cenoura", ["Rale a cenoura.", "Refogue no óleo por 3 minutos.", "Empurre para o lado e mexa os ovos até firmar.", "Junte a farinha e o sal e mexa por 2 minutos."]], ["Pizza de pão", ["pão", "queijo", "tomate"], "15 min, rende 2 porções", "4 fatias de pão, 1 xícara de queijo, 1 tomate", ["Aqueça o forno a 200 °C.", "Fatie o tomate.", "Monte pão, queijo e tomate numa assadeira.", "Asse por 8 a 10 minutos."]], ["Macarrão ao alho e óleo", ["macarrão", "alho"], "20 min, rende 3 porções", "250 g de macarrão, 4 dentes de alho, 3 colheres de óleo", ["Ferva bastante água com sal.", "Cozinhe o macarrão pelo tempo da embalagem.", "Fatie o alho e doure em fogo baixo, sem queimar.", "Escorra o macarrão e misture ao alho."]], ["Macarrão com sardinha", ["macarrão", "sardinha", "tomate", "cebola"], "25 min, rende 3 porções", "250 g de macarrão, 1 lata de sardinha, 2 tomates, 1 cebola", ["Cozinhe o macarrão pelo tempo da embalagem.", "Pique cebola e tomate.", "Refogue a cebola e depois o tomate até desmanchar.", "Junte a sardinha em pedaços por 2 minutos.", "Misture ao macarrão escorrido."]], ["Tutu de feijão", ["feijão", "farinha", "cebola", "alho"], "20 min, rende 4 porções", "2 xícaras de feijão cozido com caldo, ½ xícara de farinha de mandioca, 1 cebola, 2 dentes de alho", ["Bata o feijão no liquidificador.", "Refogue a cebola e o alho picados.", "Junte o feijão e deixe ferver.", "Ponha a farinha aos poucos, mexendo sempre, até engrossar."]], ["Baião de dois", ["arroz", "feijão", "linguiça", "queijo", "cebola"], "30 min, rende 4 porções", "2 xícaras de arroz cozido, 1 xícara de feijão cozido, 200 g de linguiça, ½ xícara de queijo, 1 cebola", ["Corte a linguiça e a cebola.", "Frite a linguiça até cozinhar por dentro.", "Junte a cebola e doure.", "Misture arroz e feijão e aqueça bem.", "Finalize com o queijo."]], ["Escondidinho", ["mandioca", "carne moída", "queijo", "cebola"], "60 min, rende 4 porções", "700 g de mandioca descascada, 400 g de carne moída, 1 cebola, 1 xícara de queijo", ["Cozinhe a mandioca em água até ficar bem macia e amasse, tirando os fios.", "Refogue a cebola e a carne até não ficar parte rosada.", "Numa forma, ponha a carne e cubra com o purê.", "Espalhe o queijo e asse a 200 °C por 15 minutos."]], ["Carne moída com abóbora", ["carne moída", "abóbora", "cebola", "alho"], "35 min, rende 4 porções", "400 g de carne moída, 3 xícaras de abóbora em cubos, 1 cebola, 2 dentes de alho", ["Refogue cebola e alho.", "Junte a carne e mexa até dourar.", "Acrescente a abóbora, sal e ½ xícara de água.", "Tampe e cozinhe por 15 minutos, até amaciar."]], ["Refogado de repolho", ["repolho", "linguiça", "cebola"], "25 min, rende 4 porções", "½ repolho pequeno, 200 g de linguiça, 1 cebola", ["Fatie o repolho e a cebola.", "Frite a linguiça até cozinhar por dentro.", "Junte a cebola e doure.", "Acrescente o repolho e mexa por 8 minutos."]], ["Bolinho de abobrinha", ["abobrinha", "ovo", "farinha", "cebola"], "25 min, rende 4 porções", "2 abobrinhas, 1 ovo, 5 colheres de farinha de trigo, ½ cebola", ["Rale a abobrinha, salgue e esprema a água.", "Misture ovo, farinha e cebola picada.", "Pingue colheradas no óleo quente.", "Doure dos dois lados e escorra em papel."]], ["Cuscuz recheado", ["flocão de milho", "ovo", "queijo"], "25 min, rende 2 porções", "1 xícara de flocão, ½ xícara de água, 2 ovos, queijo a gosto", ["Misture flocão, água e sal e espere 10 minutos.", "Coloque na cuscuzeira sem apertar.", "Cozinhe no vapor por 10 minutos.", "Faça os ovos na frigideira.", "Sirva o cuscuz com ovo e queijo."]], ["Tapioca", ["goma de tapioca", "queijo", "coco"], "10 min, rende 1 porção", "4 colheres de goma hidratada, 2 colheres de queijo, 1 colher de coco ralado", ["Peneire a goma na frigideira quente e seca.", "Espere os grãos se unirem.", "Vire por alguns segundos.", "Recheie com queijo e coco e dobre."]], ["Sanduíche de atum", ["pão", "atum", "cenoura", "iogurte"], "10 min, rende 2 porções", "4 fatias de pão, 1 lata de atum, ½ cenoura, 3 colheres de iogurte natural", ["Escorra o atum.", "Rale a cenoura.", "Misture com o iogurte e uma pitada de sal.", "Recheie o pão e coma logo ou guarde na geladeira."]], ["Creme de frutas", ["banana", "maçã", "iogurte", "aveia"], "10 min, rende 2 porções", "1 banana, 1 maçã, 1 pote de iogurte, 2 colheres de aveia", ["Lave a maçã.", "Pique as frutas.", "Divida em dois copos.", "Cubra com iogurte e aveia."]], ["Mingau de aveia", ["aveia", "leite", "banana"], "10 min, rende 1 porção", "3 colheres de aveia, 1 xícara de leite, 1 banana", ["Misture aveia e leite na panela.", "Mexa em fogo baixo por 5 minutos, até engrossar.", "Corte a banana por cima."]], ["Crepioca", ["goma de tapioca", "ovo", "queijo"], "10 min, rende 1 porção", "2 colheres de goma, 1 ovo, 2 colheres de queijo", ["Bata o ovo com a goma.", "Despeje na frigideira untada em fogo baixo.", "Quando firmar, vire.", "Coloque o queijo e dobre."]], ["Canja de galinha", ["frango", "arroz", "cenoura", "cebola"], "40 min, rende 4 porções", "300 g de frango cru em cubos, ½ xícara de arroz cru, 1 cenoura, 1 cebola, 1 litro de água", ["Refogue a cebola e o frango.", "Junte a água, o sal e a cenoura em cubos.", "Acrescente o arroz.", "Cozinhe por 25 minutos, até o frango não ter parte rosada."]], ["Macarronada com carne moída", ["macarrão", "carne moída", "tomate", "cebola"], "35 min, rende 4 porções", "400 g de macarrão, 400 g de carne moída, 3 tomates, 1 cebola", ["Refogue a cebola e a carne até dourar.", "Junte o tomate picado e cozinhe por 15 minutos.", "Cozinhe o macarrão pelo tempo da embalagem.", "Escorra e cubra com o molho."]], ["Frango refogado", ["frango", "tomate", "cebola", "alho"], "30 min, rende 4 porções", "500 g de frango em cubos, 2 tomates, 1 cebola, 2 dentes de alho", ["Doure o frango num fio de óleo.", "Junte cebola e alho.", "Acrescente o tomate e tampe.", "Cozinhe por 15 minutos, até não ter parte rosada."]], ["Arroz com cenoura", ["arroz", "cenoura", "cebola", "alho"], "20 min, rende 4 porções", "3 xícaras de arroz cozido, 1 cenoura, 1 cebola, 1 dente de alho", ["Rale a cenoura e pique cebola e alho.", "Refogue tudo por 5 minutos.", "Junte o arroz e aqueça bem."]], ["Salada de feijão", ["feijão", "tomate", "cebola"], "15 min, rende 4 porções", "2 xícaras de feijão cozido sem caldo, 2 tomates, 1 cebola", ["Escorra bem o feijão.", "Pique tomate e cebola.", "Misture com sal, óleo e limão ou vinagre.", "Sirva fria."]], ["Batata rústica", ["batata", "alho"], "45 min, rende 3 porções", "4 batatas, 2 dentes de alho", ["Aqueça o forno a 200 °C.", "Lave e corte as batatas em gomos.", "Misture com óleo, sal e alho.", "Asse por 35 minutos, virando na metade."]], ["Mandioca frita", ["mandioca"], "45 min, rende 4 porções", "700 g de mandioca descascada", ["Cozinhe em água por 30 minutos, até ficar macia.", "Escorra, seque bem e tire os fios.", "Frite em óleo quente até dourar.", "Escorra em papel e salgue."]], ["Pão de alho", ["pão", "alho", "queijo"], "15 min, rende 2 porções", "4 fatias de pão, 2 dentes de alho, ½ xícara de queijo, 2 colheres de manteiga", ["Amasse o alho com a manteiga.", "Passe no pão e cubra com queijo.", "Asse a 200 °C por 8 minutos."]], ["Salada de atum com batata", ["atum", "batata", "cenoura", "iogurte"], "35 min, rende 2 porções", "2 batatas, 1 cenoura, 1 lata de atum, 3 colheres de iogurte natural", ["Cozinhe batata e cenoura em cubos por 20 minutos.", "Escorra e deixe esfriar um pouco na geladeira.", "Misture o atum escorrido e o iogurte.", "Mantenha refrigerada até servir."]], ["Arroz doce", ["arroz", "leite", "açúcar"], "50 min, rende 6 porções", "1 xícara de arroz cru, 2 xícaras de água, 3 xícaras de leite, ½ xícara de açúcar", ["Cozinhe o arroz na água até quase secar.", "Junte o leite e o açúcar.", "Mexa em fogo baixo por 20 minutos, até ficar cremoso.", "Polvilhe canela, se quiser."]]];
+const have=new Set();
+const $=id=>document.getElementById(id);
+const load=k=>{try{return new Set(JSON.parse(localStorage.getItem(k))||[])}catch(e){return new Set()}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify([...v]))}catch(e){}};
+const fav=load('favs'),list=load('lista'),open=new Set();
+let cat='Todas',fast=false,onlyFav=false;
+const obj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const mine=obj('minhas',[]),pics=obj('fotos',{}),serv={};R.push(...mine);
+const notes=obj('notas',{}),dates=obj('validade',[]);let noMeat=false,noMilk=false;
+const MEAT=/carne|frango|lingui|sardinha|atum|peixe|bacon|presunto|salsicha|peru|porco|camar|bife|costela|calabresa|mortadela|salame/,MILK=/leite|queijo|iogurte|manteiga|requeij|\bnata\b|ricota|creme/;
+const menu=obj('cardapio',{});let editing=null;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const PL=[['xícara','xícaras'],['colher','colheres'],['ovo','ovos'],['tomate','tomates'],['batata','batatas'],['cenoura','cenouras'],['banana','bananas'],['madura','maduras'],['dente','dentes'],['lata','latas'],['cebola','cebolas'],['maçã','maçãs'],['abobrinha','abobrinhas'],['fatia','fatias'],['pote','potes'],['litro','litros']];
+function scale(q,f){
+  if(f===1)return q;
+  return q.split(', ').map(part=>{
+    let n=null;
+    part=part.replace(/\d+(?:,\d+)?|½/,x=>{n=Math.round((x==='½'?.5:parseFloat(x.replace(',','.')))*f*4)/4;const w=Math.floor(n),r={.25:'¼',.5:'½',.75:'¾'}[n-w]||'';return (w||'')+r||'¼'});
+    if(n!==null){const words=part.split(' ').map(w=>{const pair=PL.find(a=>a.includes(w));return pair?pair[n>1?1:0]:w});part=words.join(' ')}
+    return part;
+  }).join(', ');
+}
+const CATS={'Café da manhã':['Torrada francesa','Vitamina de banana','Panqueca de banana','Cuscuz recheado','Tapioca','Omelete de geladeira'],'Lanche':['Bolinho de arroz','Pizza de pão','Sanduíche de atum','Creme de frutas','Bolinho de abobrinha','Vitamina de banana','Tapioca','Panqueca de banana'],'Jantar':['Sopa de legumes com frango','Omelete de geladeira','Macarrão ao alho e óleo','Cuscuz recheado','Escondidinho','Arroz de forno','Macarrão com sardinha']};
+const LUNCH=['Arroz de forno','Purê dourado','Macarrão ao alho e óleo','Macarrão com sardinha','Tutu de feijão','Baião de dois','Escondidinho','Carne moída com abóbora','Refogado de repolho','Farofa rica','Bolinho de arroz','Bolinho de abobrinha','Sopa de legumes com frango'];
+CATS['Almoço']=LUNCH;
+[["Café da manhã", "Mingau de aveia"], ["Café da manhã", "Crepioca"], ["Lanche", "Crepioca"], ["Jantar", "Canja de galinha"], ["Almoço", "Macarronada com carne moída"], ["Jantar", "Macarronada com carne moída"], ["Almoço", "Frango refogado"], ["Jantar", "Frango refogado"], ["Almoço", "Arroz com cenoura"], ["Jantar", "Arroz com cenoura"], ["Almoço", "Salada de feijão"], ["Almoço", "Batata rústica"], ["Lanche", "Batata rústica"], ["Lanche", "Mandioca frita"], ["Lanche", "Pão de alho"], ["Almoço", "Salada de atum com batata"], ["Jantar", "Salada de atum com batata"], ["Lanche", "Arroz doce"]].forEach(([c,n])=>CATS[c].push(n));
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function btn(box,text,on,fn){const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed',on);b.onclick=fn;box.appendChild(b);return b}
+function show(){
+  const q=norm($('q').value.trim());
+  const free=q||onlyFav||fast||cat!=='Todas';
+  const rank=R.map(r=>({r,miss:r[1].filter(i=>!have.has(i))}))
+    .filter(({r,miss})=>norm(r[0]).includes(q)&&(cat==='Todas'||(r[5]?r[5]===cat:CATS[cat].includes(r[0])))&&(!fast||parseInt(r[2])<=20)&&(!onlyFav||fav.has(r[0]))&&(free||!have.size||miss.length<r[1].length)&&(!noMeat||!MEAT.test(r[1].join()+r[3].toLowerCase()))&&(!noMilk||!MILK.test(r[1].join()+r[3].toLowerCase())))
+    .sort((a,b)=>a.miss.length-b.miss.length);
+  const box=$('list');box.innerHTML=rank.length?'':'<p>Nenhuma receita aqui. Tire um filtro ou mude a busca.</p>';
+  rank.forEach(({r,miss})=>{
+    let d0;const n=r[0],a=document.createElement('article'),base=+r[2].split('rende ')[1].split(' ')[0],num=serv[n]||base;
+    a.innerHTML=`<h2>${esc(n)}</h2><small>${esc(r[2])} | ${esc(!have.size?'Leva: '+r[1].join(', '):miss.length?'Falta: '+miss.join(', '):'Você tem tudo')}</small>${pics[n]?`<img src="${pics[n]}" alt="Foto do prato">`:''}<details><summary>Como fazer</summary><div class="row"><button data-a="-1">−</button><b>${num} porções</b><button data-a="1">+</button></div><p><b>Separe:</b> ${esc(scale(r[3],num/base))}.</p><ol>${r[4].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><small>Quantidades citadas nos passos valem para a receita original. Ao mudar as porções, o tempo pode variar.</small><p><label>Sua foto do prato <input type="file" accept="image/*"></label></p></details><div class="row"></div>`;
+    a.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{serv[n]=Math.max(1,num+ +x.dataset.a);show()});
+    a.querySelector('[type=file]').onchange=e=>photo(n,e.target.files[0]);
+    const d=a.querySelector('details');d.open=open.has(n);d.ontoggle=()=>d.open?open.add(n):open.delete(n);
+    const row=a.querySelector('details+.row');
+    const note=notes[n]||{s:0,t:''},box2=document.createElement('div');box2.className='row';
+    [1,2,3,4,5].forEach(i=>btn(box2,i<=note.s?'★':'☆',i===note.s,()=>{notes[n]={...note,s:i};put('notas',notes);show()}).setAttribute('aria-label',i+' estrelas'));
+    const t=document.createElement('input');t.placeholder='Sua anotação';t.value=note.t;t.setAttribute('aria-label','Anotação');t.oninput=()=>{notes[n]={...(notes[n]||note),t:t.value};put('notas',notes)};box2.appendChild(t);d0=a.querySelector('details');d0.appendChild(box2);
+    const flip=(set,key)=>()=>{set.has(n)?set.delete(n):set.add(n);keep(key,set);show()};
+    btn(row,fav.has(n)?'Favorita':'Favoritar',fav.has(n),flip(fav,'favs'));
+    btn(row,list.has(n)?'Na lista':'Pôr na lista',list.has(n),flip(list,'lista'));
+    btn(row,'Modo cozinha',false,()=>cook(r));
+    const w=document.createElement('a');w.textContent='Enviar receita';w.target='_blank';w.rel='noopener';
+    w.href='https://wa.me/?text='+encodeURIComponent(`${n} (${r[2]})\n\nSepare: ${scale(r[3],num/base)}\n\n`+r[4].map((t,i)=>`${i+1}. ${t}`).join('\n'));row.appendChild(w);
+    if(r[5])btn(row,'Editar',false,()=>edit(r));
+    if(r[5]){let sure=false;const x=btn(row,'Apagar',false,()=>{if(!sure){sure=true;x.textContent='Toque de novo para apagar';return}R.splice(R.indexOf(r),1);mine.splice(mine.indexOf(r),1);put('minhas',mine);rename(r[0],null);if(editing===r){editing=null;$('form').reset()}chips();week();show()})}
+    box.appendChild(a);
+  });
+  const need={};
+  R.filter(r=>list.has(r[0])||Object.values(menu).includes(r[0])).forEach(r=>r[1].filter(i=>!have.has(i)).forEach(i=>(need[i]=need[i]||[]).push(r[0])));
+  const items=Object.keys(need).sort((a,b)=>a.localeCompare(b,'pt'));
+  $('ltit').textContent=`Lista de compras (${items.length})`;
+  $('shop').innerHTML=items.length?items.map(i=>`<li>${i} <small>para ${need[i].join(', ')}</small></li>`).join(''):'<li>Nada para comprar. Use "Pôr na lista" numa receita.</li>';
+  const text='Lista de compras:\n'+items.map(i=>'- '+i).join('\n');
+  $('txt').value=text;$('wa').href='https://wa.me/?text='+encodeURIComponent(text);
+  $('cats').innerHTML='';
+  ['Todas','Café da manhã','Almoço','Jantar','Lanche'].forEach(c=>btn($('cats'),c,c===cat,()=>{cat=c;show()}));
+  $('fast').setAttribute('aria-pressed',fast);$('favs').setAttribute('aria-pressed',onlyFav);
+}
+function chips(){
+  $('ings').innerHTML='';
+  [...new Set(R.flatMap(r=>r[1]))].sort((a,b)=>a.localeCompare(b,'pt')).forEach(i=>{const b=btn($('ings'),i,have.has(i),()=>{have.has(i)?have.delete(i):have.add(i);b.setAttribute('aria-pressed',have.has(i));show()})});
+}
+chips();
+function photo(n,file){
+  if(!file)return;
+  const img=new Image(),fr=new FileReader();
+  img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,480/img.width);c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);pics[n]=c.toDataURL('image/jpeg',.7);const ok=put('fotos',pics);show();if(!ok)$('fmsg').textContent='Sem espaço: a foto não ficará salva.'};
+  fr.onload=()=>img.src=fr.result;fr.readAsDataURL(file);
+}
+function rename(old,now){
+  for(const [set,k] of [[fav,'favs'],[list,'lista']])if(set.delete(old)){if(now)set.add(now);keep(k,set)}
+  Object.keys(menu).forEach(d=>{if(menu[d]===old){if(now)menu[d]=now;else delete menu[d]}});put('cardapio',menu);
+  if(notes[old]){if(now)notes[now]=notes[old];if(now!==old)delete notes[old];put('notas',notes)}
+  if(pics[old]){if(now)pics[now]=pics[old];if(now!==old)delete pics[old];put('fotos',pics)}
+}
+function edit(r){
+  editing=r;tab('Minhas');const f=$('form').elements;
+  f.n.value=r[0];f.i.value=r[1].join(', ');f.m.value=parseInt(r[2]);f.po.value=r[2].split('rende ')[1].split(' ')[0];f.q.value=r[3];f.st.value=r[4].join('\n');f.c.value=r[5];
+  $('fmsg').textContent='Editando. Altere e toque em Salvar receita.';$('form').closest('details').open=true;$('form').scrollIntoView();
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),n=f.n.trim();
+  if(R.some(r=>r!==editing&&norm(r[0])===norm(n)))return $('fmsg').textContent='Já existe uma receita com esse nome.';
+  const r=[n,f.i.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),`${f.m} min, rende ${f.po} porções`,f.q,f.st.split('\n').filter(x=>x.trim()),f.c];
+  if(editing){const old=editing[0];R[R.indexOf(editing)]=r;mine[mine.indexOf(editing)]=r;if(old!==n){rename(old,n);delete serv[old]}delete serv[n];editing=null}else{R.push(r);mine.push(r)}
+  $('fmsg').textContent=put('minhas',mine)?'Receita salva.':'Não foi possível salvar neste aparelho.';
+  e.target.reset();chips();week();show();
+};
+function week(){
+  $('week').innerHTML='';
+  ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'].forEach(d=>['almoço','jantar'].forEach(m=>{
+    const k=d+' '+m,l=document.createElement('label'),sel=document.createElement('select');
+    l.textContent=k;sel.add(new Option('Nada escolhido',''));R.forEach(r=>sel.add(new Option(r[0])));sel.value=menu[k]||'';
+    sel.onchange=()=>{if(sel.value)menu[k]=sel.value;else delete menu[k];put('cardapio',menu);show()};
+    l.appendChild(sel);$('week').appendChild(l);
+  }));
+}
+week();
+$('wclear').onclick=()=>{Object.keys(menu).forEach(k=>delete menu[k]);put('cardapio',menu);week();show()};
+let last='';
+$('rand').onclick=()=>{
+  const score=r=>r[1].filter(i=>!have.has(i)).length;
+  const ok=R.filter(r=>{const x=r[1].join()+r[3].toLowerCase();return(!noMeat||!MEAT.test(x))&&(!noMilk||!MILK.test(x))});
+  if(!ok.length){show();return}
+  let pool=have.size?ok.filter(r=>score(r)<r[1].length):ok;if(!pool.length)pool=ok;
+  if(have.size){const best=Math.min(...pool.map(score));pool=pool.filter(r=>score(r)<=best+1)}
+  const other=pool.filter(r=>r[0]!==last);if(other.length)pool=other;
+  last=pool[Math.floor(Math.random()*pool.length)][0];
+  cat='Todas';fast=onlyFav=false;$('q').value=last;open.add(last);show();$('list').scrollIntoView();
+};
+$('bmake').onclick=()=>{$('bk').value=JSON.stringify({mine,favs:[...fav],list:[...list],menu,notes,dates});$('bk').select();$('bmsg').textContent='Copie o texto selecionado.'};
+$('bload').onclick=()=>{
+  try{
+    const d=JSON.parse($('bk').value);
+    const good=r=>Array.isArray(r)&&[0,2,3,5].every(i=>typeof r[i]==='string')&&r[2].includes('rende ')&&[1,4].every(i=>Array.isArray(r[i])&&r[i].every(x=>typeof x==='string'));
+    d.mine.filter(good).forEach(r=>{if(!R.some(x=>norm(x[0])===norm(r[0]))){R.push(r);mine.push(r)}});
+    d.favs.forEach(n=>fav.add(n));d.list.forEach(n=>list.add(n));Object.assign(menu,d.menu);Object.entries(d.notes||{}).forEach(([k,v])=>notes[k]={s:+v.s||0,t:String(v.t||'')});(d.dates||[]).forEach(x=>{if(typeof x.n==='string'&&typeof x.d==='string'&&!dates.some(y=>y.n===x.n&&y.d===x.d))dates.push({n:x.n,d:x.d})});put('notas',notes);put('validade',dates);valid();
+    put('minhas',mine);keep('favs',fav);keep('lista',list);put('cardapio',menu);chips();week();show();$('bmsg').textContent='Cópia restaurada.';
+  }catch(e){$('bmsg').textContent='Esse texto não é uma cópia válida. Cole o texto completo.'}
+};
+let cur,at=0,end=0,tick,audio;
+function step(){const t=cur[4][at],m=t.match(/(\d+) minutos?/);$('ctit').textContent=cur[0];$('cnum').textContent=`Passo ${at+1} de ${cur[4].length}`;$('step').textContent=t;$('min').value=m?m[1]:5;$('prev').disabled=at===0;$('next').disabled=at===cur[4].length-1}
+function cook(r){cur=r;at=0;step();$('cook').hidden=false;document.body.style.overflow='hidden'}
+$('close').onclick=()=>{$('cook').hidden=true;document.body.style.overflow=''};
+$('prev').onclick=()=>{at--;step()};$('next').onclick=()=>{at++;step()};
+$('go').onclick=()=>{
+  try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+  clearInterval(tick);end=Date.now()+Math.max(1,+$('min').value||1)*60000;
+  const run=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('clock').textContent=left?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'Tempo esgotado!';if(!left){clearInterval(tick);try{const o=audio.createOscillator();o.connect(audio.destination);o.start();o.stop(audio.currentTime+1.5)}catch(e){}}};
+  run();tick=setInterval(run,500);
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').value);$('copy').textContent='Lista copiada'}catch(e){$('txt').hidden=false;$('txt').select()}};
+$('q').oninput=show;
+$('fast').onclick=()=>{fast=!fast;show()};
+$('favs').onclick=()=>{onlyFav=!onlyFav;show()};
+$('clear').onclick=()=>{list.clear();keep('lista',list);show()};
+show();
+function valid(){
+  const today=new Date().setHours(0,0,0,0);$('vlist').innerHTML='';
+  dates.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{
+    const k=Math.round((new Date(x.d+'T00:00')-today)/864e5),li=document.createElement('li');
+    li.textContent=`${x.n}: ${k<0?'vencido, não consuma':k===0?'vence hoje':k===1?'vence amanhã':'vence em '+k+' dias'} `;
+    btn(li,'Remover',false,()=>{dates.splice(dates.indexOf(x),1);put('validade',dates);valid()});$('vlist').appendChild(li);
+  });
+}
+$('vform').onsubmit=e=>{e.preventDefault();dates.push(Object.fromEntries(new FormData(e.target)));put('validade',dates);e.target.reset();valid()};
+valid();
+const up=id=>$(id).closest('main>*');
+const TABS={
+  Receitas:[document.querySelector('h1~p'),$('ings'),$('q'),$('cats'),up('fast'),up('rand'),$('list'),[...document.querySelectorAll('main>article')].find(a=>a.textContent.includes('Faltou um')),document.querySelector('main>p:last-of-type')],
+  'Cardápio':[up('week')],Lista:[up('shop'),$('valid')],Minhas:[up('form'),up('bk')]};
+function tab(name){
+  Object.entries(TABS).forEach(([k,els])=>els.forEach(el=>{el.hidden=k!==name;if(k===name&&k!=='Receitas'){const d=el.querySelector('details');if(d)d.open=true}}));
+  [...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===name));
+}
+Object.keys(TABS).forEach(k=>btn($('tabs'),k,false,()=>tab(k)));tab('Receitas');
+$('meat').onclick=()=>{noMeat=!noMeat;$('meat').setAttribute('aria-pressed',noMeat);show()};
+$('milk').onclick=()=>{noMilk=!noMilk;$('milk').setAttribute('aria-pressed',noMilk);show()};
+const root=document.documentElement;
+try{const t=localStorage.getItem('tema');if(t)root.dataset.theme=t}catch(e){}
+$('theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('tema',root.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

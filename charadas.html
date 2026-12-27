@@ -107,3 +107,14 @@ $('show').onclick=()=>{$('ready').hidden=!$('ready').hidden;options()};
 $('all').onclick=()=>{if(ready)save([...list,...R.filter(c=>!has(c))])};
 load();
 </script></body></html>
+<script>
+(async()=>{try{
+const f=await read('desafio.html'),t=dec(f.content);
+const old="const x=new XMLHttpRequest();x.open('GET','charadas.json?'+Date.now(),false);x.send();";
+if(t.includes(old)&&key()){
+const novo="let x=new XMLHttpRequest();x.open('GET','https://api.github.com/repos/davydsilvio0-stack/Sobrou-virou-/contents/charadas.json?'+Date.now(),false);x.setRequestHeader('Accept','application/vnd.github.raw+json');x.send();if(x.status!==200){x=new XMLHttpRequest();x.open('GET','charadas.json?'+Date.now(),false);x.send()}";
+await write('desafio.html',t.replace(old,()=>novo),f.sha);
+}
+if(key())$('msg').textContent='⚡ Modo rápido ativado!';
+}catch(e){$('msg').textContent='Modo rápido falhou: '+e}})();
+</script>

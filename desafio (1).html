@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desafio do Dia</title>
+<meta name="claude:search" content="Charada diária em português. Uma pergunta nova por dia, três tentativas, sequência de dias acertados e resultado para compartilhar no WhatsApp.">
+<style>
+:root{color-scheme:light;--bg:#fff1d6;--card:#fff;--ink:#321b4d;--main:#6b2fb3;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1e1030;--card:#2f1b47;--ink:#f7efff;--main:#d3a6ff;--on:#1e1030}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1e1030;--card:#2f1b47;--ink:#f7efff;--main:#d3a6ff;--on:#1e1030}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1rem;text-align:center}
+h1{color:var(--main)}section{background:var(--card);border-radius:14px;padding:1rem}
+#q{font-size:1.5rem;font-weight:700}
+input,button,a{box-sizing:border-box;display:block;width:100%;font:inherit;padding:.8rem;margin-top:.6rem;border-radius:10px;border:2px solid var(--main);background:var(--card);color:var(--ink)}
+button,a{background:var(--main);color:var(--on);font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+[hidden]{display:none!important}#brain{width:6.5rem;height:6.5rem;margin:1rem auto 0;border-radius:50%;display:grid;place-items:center;font-size:3.8rem;background:var(--card);box-shadow:0 0 30px var(--main);animation:p 1.4s ease-in-out infinite alternate}@keyframes p{to{transform:scale(1.08)}}#stats{margin-top:1rem}.c{position:fixed;top:-2rem;font-size:1.6rem;pointer-events:none}
+</style></head><body>
+<main>
+<div id="brain" aria-hidden="true">🧠</div>
+<h1>Desafio do Dia</h1>
+<p id="theme"></p>
+<p id="streak"></p>
+<section><p id="q"></p>
+<form id="f"><input id="a" autocomplete="off" placeholder="Sua resposta" aria-label="Sua resposta"><button>Responder</button></form>
+<button id="hintb" type="button">💡 Dica</button><p id="hint"></p><p id="msg" role="status"></p><a id="share" target="_blank" rel="noopener" hidden>Compartilhar no WhatsApp</a></section>
+<p id="count"></p>
+<section id="stats"></section>
+</main>
+<script>
+const D=`Tem dentes, mas não morde.|pente
+Quanto mais se tira, maior fica.|buraco
+Tem pescoço, mas não tem cabeça.|garrafa
+Anda com os pés na cabeça.|piolho
+Cai em pé e corre deitada.|chuva
+Tem teclas e faz música, com cordas por dentro.|piano
+Quanto mais seca, mais molhada fica.|toalha
+Tem um olho, mas não enxerga, e ajuda a costurar.|agulha
+Nasce grande e morre pequeno.|lápis,vela
+É seu, mas os outros usam mais que você.|nome
+Tem asa, mas não voa. Tem bico, mas não come.|bule,chaleira
+Sobe e desce, mas não sai do lugar.|escada,estrada,ladeira
+Tem coroa, mas não é rei.|abacaxi
+Basta dizer o nome para quebrá-lo.|silêncio
+É cheia de furos, mas consegue segurar água.|esponja
+Segue você no sol e some no escuro.|sombra
+Tem cabeça e dentes, mas não é gente nem bicho.|alho
+Responde sem ter boca quando você grita.|eco
+Tem pernas, mas não anda.|mesa,cadeira,cama
+Tem folhas, não é árvore e conta histórias.|livro
+Vai até a porta, mas nunca entra.|caminho,rua,calçada,estrada
+Verde por fora, vermelha por dentro, com sementes pretas.|melancia
+Quanto mais ar recebe, maior fica e pode estourar.|balão,bexiga
+Mostra você, mas não é você.|espelho,foto,reflexo
+Tem ponteiros, trabalha dia e noite e não sai da parede.|relógio
+Uma casinha branca, sem porta, com o amarelo dentro.|ovo
+Anda pela casa toda e depois dorme num canto.|vassoura
+Passa na frente do sol e não faz sombra.|vento,ar
+Está sempre à sua frente, mas você não consegue ver.|futuro,amanhã
+Tem cidades e rios, mas ninguém mora nele.|mapa
+Se você contar, ele deixa de existir.|segredo`.split('\n').map(l=>l.split('|'));
+const L=t=>t.split(';').map(l=>l.split('|'));
+const FUT=L('Quantos jogadores cada time coloca em campo no começo do jogo?|11,onze;Quantos minutos dura um jogo, sem acréscimos?|90,noventa;Quem é chamado de Rei do Futebol?|pelé;Que cor de cartão expulsa o jogador?|vermelho;Que posição pode usar as mãos dentro da própria área?|goleiro;Quantas Copas do Mundo masculinas o Brasil venceu até 2026?|5,cinco,penta;Que país sediou a Copa do Mundo de 2014?|brasil;A quantos metros do gol se cobra o pênalti?|11,onze');
+const GEO=L('Qual é a capital do Brasil?|brasília;Qual é a capital de Pernambuco?|recife;Qual é o maior oceano?|pacífico,oceano pacífico;Qual é a capital do Japão?|tóquio;Qual é a capital de Portugal?|lisboa;Qual é o maior país do mundo em área?|rússia;Que país tem o mapa em forma de bota?|itália;Qual é a capital da Argentina?|buenos aires');
+const CIE=L('Qual é chamado de planeta vermelho?|marte;A fórmula H2O é de quê?|água;Qual é o maior planeta do Sistema Solar?|júpiter;Que órgão bombeia o sangue?|coração;Quantos planetas tem o Sistema Solar?|8,oito;Qual é o maior animal que existe?|baleia azul,baleia;Qual é a estrela mais perto da Terra?|sol;Que gás do ar o corpo precisa para respirar?|oxigênio');
+const $=id=>document.getElementById(id);
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim().replace(/^(o|a|um|uma) /,'');
+const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const first=Math.floor(Date.UTC(2026,11,27)/864e5);
+const wrap=(l,i)=>l[((i%l.length)+l.length)%l.length];
+const wd=now.getDay(),week=Math.floor((day-first)/7);
+let theme='🧩 Charada',item=wrap(D,day-first);
+if(wd===2){const a=3+day%7,b=4+day%9,c=1+day%13;theme='🔢 Matemática';item=[`Quanto é ${a} × ${b} + ${c}?`,String(a*b+c)]}
+if(wd===3){theme='⚽ Futebol';item=wrap(FUT,week)}
+if(wd===4){theme='🌎 Geografia';item=wrap(GEO,week)}
+if(wd===5){theme='🔬 Ciências';item=wrap(CIE,week)}
+const [q,ans]=item;
+let s={day:0,tries:0,done:false,won:false,streak:0,last:0,played:0,wins:0,best:0,hint:false};
+try{Object.assign(s,JSON.parse(localStorage.getItem('desafio'))||{})}catch(e){}
+if(s.day!==day)Object.assign(s,{day,tries:0,done:false,won:false,hint:false});
+const save=()=>{try{localStorage.setItem('desafio',JSON.stringify(s))}catch(e){}};
+const squares=()=>'🟥'.repeat(s.won?s.tries-1:s.tries)+(s.won?'🟩':'');
+function draw(){
+  $('theme').textContent='Tema de hoje: '+theme;
+  const main=ans.split(',')[0];
+  $('hintb').hidden=s.done||s.hint;
+  $('hint').textContent=s.hint&&!s.done?`Começa com “${main[0].toUpperCase()}” e tem ${main.replace(/ /g,'').length} ${/^\d/.test(main)?'algarismo(s)':'letras'}.`:'';
+  $('stats').textContent=`📊 Jogados: ${s.played} · Acertos: ${s.wins} · Maior sequência: ${Math.max(s.best,s.streak)}`;
+  $('q').textContent=q;
+  $('streak').textContent='🔥 Sequência: '+(s.last>=day-1?s.streak:0)+' dia(s)';
+  $('f').hidden=s.done;$('share').hidden=!s.done;
+  if(s.done){
+    $('msg').textContent=squares()+' '+(s.won?'🎉 Acertou! ':'Não foi desta vez. ')+'A resposta é: '+ans.split(',')[0]+'.';
+    $('share').href='https://wa.me/?text='+encodeURIComponent(`Desafio do Dia ${theme}\n${squares()}\nVocê consegue? ${location.href.split(/[?#]/)[0]}`);
+  }
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();const v=norm($('a').value);if(!v)return;
+  s.tries++;$('a').value='';
+  if(ans.split(',').map(norm).includes(v)){s.done=s.won=true;s.streak=s.last===day-1?s.streak+1:1;s.last=day;s.wins++;s.played++;s.best=Math.max(s.best,s.streak);party()}
+  else if(s.tries>=3){s.done=true;s.streak=0;s.played++}
+  else $('msg').textContent=`Errou. Restam ${3-s.tries} tentativa(s).`;
+  save();draw();
+};
+$('hintb').onclick=()=>{s.hint=true;save();draw()};
+function party(){
+  for(let i=0;i<30;i++){const c=document.createElement('span');c.className='c';c.textContent=['🎉','✨','🎊','⭐'][i%4];c.style.left=Math.random()*95+'%';document.body.appendChild(c);c.animate([{transform:'translateY(0)'},{transform:`translateY(110vh) rotate(${Math.random()*720}deg)`}],{duration:1800+Math.random()*1800,fill:'forwards'}).onfinish=()=>c.remove()}
+  try{const x=new AudioContext();[523,659,784].forEach((f,i)=>{const o=x.createOscillator(),g=x.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(x.destination);o.start(x.currentTime+i*.15);o.stop(x.currentTime+i*.15+.14)})}catch(e){}
+}
+function tick(){
+  const n=new Date();
+  if(n.getDate()!==now.getDate())return location.reload();
+  const t=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000),z=v=>String(v).padStart(2,'0');
+  $('count').textContent=`⏳ Próximo desafio em ${z(Math.floor(t/3600))}:${z(Math.floor(t/60)%60)}:${z(t%60)}`;
+}
+tick();setInterval(tick,1000);
+draw();
+</script>
+</body></html>

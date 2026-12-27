@@ -118,3 +118,12 @@ tick();setInterval(tick,1000);
 draw();
 </script>
 </body></html>
+<script>
+try{if(localStorage.getItem('chave')){
+const b=document.createElement('a');
+b.href='charadas.html';
+b.textContent='⚙️ Admin';
+b.style.cssText='position:fixed;top:.5rem;right:.5rem;width:auto;margin:0;padding:.4rem .8rem;font-size:.9rem;z-index:9';
+document.body.appendChild(b);
+}}catch(e){}
+</script>

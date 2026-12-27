@@ -233,3 +233,12 @@ $('theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark
 </script>
 </body>
 </html>
+<script>
+if(new Date()<new Date(2027,0,7)){
+const c=document.createElement('style');
+c.textContent=':root:root:root{color-scheme:dark;--bg:#0b1030;--card:#1b2253;--ink:#fff;--soft:#cdd3f5;--line:#4b55a0;--hot:#ffd45c}.fogo{position:fixed;top:-2em;pointer-events:none;z-index:9;animation:cai 7s linear infinite}@keyframes cai{to{transform:translateY(110vh) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.fogo{display:none}}';
+document.head.appendChild(c);
+document.querySelector('h1').insertAdjacentHTML('afterend','<article><h2>🎆 Feliz 2027! 🥂</h2><p>Que não falte comida boa na mesa. Sobrou da ceia? Vire outra receita!</p></article>');
+for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fogo';s.textContent=['🎆','✨','🎉','⭐','🎇'][i%5];s.style.left=i*7+'%';s.style.animationDelay=-i*1.3+'s';document.body.appendChild(s)}
+}
+</script>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Minhas charadas</title>
+<style>
+:root{color-scheme:light dark}body{font:17px/1.5 system-ui,sans-serif;max-width:32rem;margin:auto;padding:1rem}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:.7rem;margin-top:.5rem}button{font-weight:700}
+li{margin:1rem 0}[hidden]{display:none!important}
+</style></head><body>
+<h1>🧠 Minhas charadas</h1>
+<input id="key" type="password" placeholder="Chave do GitHub" aria-label="Chave do GitHub">
+<input id="q" placeholder="Pergunta" aria-label="Pergunta">
+<input id="a" placeholder="Resposta (outras separadas por vírgula)" aria-label="Resposta">
+<button id="add">Adicionar charada</button>
+<p id="msg" role="status">Carregando...</p>
+<button id="show">📚 Ver charadas prontas</button>
+<div id="ready" hidden><button id="all">Adicionar todas</button><ul id="opts"></ul></div>
+<h2>Minha lista</h2>
+<ol id="list"></ol>
+<p><a href="desafio.html">Abrir o desafio</a></p>
+<script>
+const API='https://api.github.com/repos/davydsilvio0-stack/Sobrou-virou-/contents/';
+const $=id=>document.getElementById(id);
+let list=[],ready=false,busy=false;
+let saved='';try{saved=localStorage.getItem('chave')||''}catch(e){}
+$('key').hidden=!!saved;
+const key=()=>saved||$('key').value.trim();
+const enc=t=>btoa(unescape(encodeURIComponent(t))),dec=b=>decodeURIComponent(escape(atob(b.replace(/\s/g,''))));
+const head=()=>key()?{Authorization:'Bearer '+key(),Accept:'application/vnd.github+json'}:{Accept:'application/vnd.github+json'};
+async function read(name){const r=await fetch(API+name,{headers:head(),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw r.status;return r.json()}
+async function write(name,text,sha){const r=await fetch(API+name,{method:'PUT',headers:head(),body:JSON.stringify({message:'Atualiza '+name,content:enc(text),sha})});if(!r.ok)throw r.status}
+async function connect(){
+  const f=await read('desafio.html');if(!f)throw 404;
+  const t=dec(f.content),mark='const [q,ans]=item;';
+  if(t.includes('charadas.json'))return;
+  if(!t.includes(mark))throw 'desafio antigo';
+  const code="let minha=null;try{const x=new XMLHttpRequest();x.open('GET','charadas.json?'+Date.now(),false);x.send();if(x.status===200){const l=JSON.parse(x.responseText);if(l.length)minha=wrap(l,day-first)}}catch(e){}\nif(minha)theme='🧩 Charada';\nconst [q,ans]=minha||item;";
+  await write('desafio.html',t.replace(mark,()=>code),f.sha);
+}
+const R=`Tem barba e dentes, mas não é gente.|milho,espiga
+Quanto mais cresce, menos se vê.|escuridão,escuro
+Tem chapéu, mas não tem cabeça.|cogumelo
+O que enche uma casa, mas não enche uma mão?|botão
+Tem boca e leito, mas não fala nem dorme.|rio
+Nasce na água e, se voltar para ela, desaparece.|sal
+Voa sem asas e chora sem olhos.|nuvem
+Só pode ser usado depois de quebrado.|ovo
+Quanto mais trabalha, menor fica.|sabonete,sabão
+Tem rabo, voa no céu e fica presa por uma linha.|pipa,papagaio
+Tem muitas linhas, mas não costura.|caderno
+Bate dia e noite dentro do peito.|coração
+Passa o tempo todo e nunca volta.|tempo
+Tem casca dura e água dentro, mas não é rio.|coco
+Faz chorar quem a corta.|cebola
+Tem uma cabeça só e apanha do martelo.|prego
+Entra seco e sai molhado, deixando gosto na caneca.|saquinho de chá,chá
+Sobe quando a chuva desce.|guarda chuva,sombrinha
+Anda a noite toda zumbindo no seu ouvido.|pernilongo,mosquito,muriçoca
+Tem números e dias, e perde uma folha a cada mês.|calendário`.split('\n').map(l=>l.split('|'));
+const has=c=>list.some(x=>x[0]===c[0]);
+function options(){
+  $('opts').textContent='';
+  R.forEach(c=>{
+    const li=document.createElement('li'),b=document.createElement('button');
+    li.textContent=c[0]+' ('+c[1].split(',')[0]+')';
+    b.textContent=has(c)?'✔ Já está na lista':'Adicionar';b.disabled=has(c);
+    b.onclick=()=>{if(!ready)return;save([...list,c])};
+    li.appendChild(b);$('opts').appendChild(li);
+  });
+}
+function draw(){
+  options();
+  const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)-Math.floor(Date.UTC(2026,11,27)/864e5);
+  $('list').textContent='';
+  list.forEach((c,i)=>{
+    const li=document.createElement('li'),b=document.createElement('button');let sure=false;
+    const n=list.length,today=((day%n)+n)%n;
+    li.textContent=(i===today?'📅 HOJE: ':i===(today+1)%n&&n>1?'Amanhã: ':'')+c[0]+' (resposta: '+c[1]+')';
+    b.textContent='Apagar';b.onclick=()=>{if(!sure){sure=true;b.textContent='Toque de novo para apagar';return}save(list.filter((_,k)=>k!==i))};
+    li.appendChild(b);$('list').appendChild(li);
+  });
+}
+async function load(){
+  try{const f=await read('charadas.json');list=f?JSON.parse(dec(f.content)):[];ready=true;$('msg').textContent=list.length?'':'Sua lista está vazia.';draw()}
+  catch(e){$('msg').textContent='Não carregou. Confira a internet e a chave, depois atualize a página. ('+e+')'}
+}
+async function save(next){
+  if(busy)return false;
+  if(!key()){$('msg').textContent='Cole sua chave no primeiro campo.';return false}
+  busy=true;$('msg').textContent='Salvando...';
+  try{
+    await connect();
+    const f=await read('charadas.json');
+    await write('charadas.json',JSON.stringify(next),f?f.sha:undefined);
+    list=next;saved=key();try{localStorage.setItem('chave',saved)}catch(e){}
+    $('key').hidden=true;draw();$('msg').textContent='Salvo! O desafio atualiza em 1 a 3 minutos.';busy=false;return true;
+  }catch(e){$('msg').textContent='Não salvou. Tente de novo. ('+e+')';if(e===401){saved='';$('key').hidden=false}busy=false;return false}
+}
+$('add').onclick=async()=>{
+  const q=$('q').value.trim(),a=$('a').value.trim().replace(/\|/g,'');
+  if(!ready)return $('msg').textContent='Espere a lista carregar.';
+  if(!q||!a)return $('msg').textContent='Escreva a pergunta e a resposta.';
+  if(await save([...list,[q,a]]))$('q').value=$('a').value='';
+};
+$('show').onclick=()=>{$('ready').hidden=!$('ready').hidden;options()};
+$('all').onclick=()=>{if(ready)save([...list,...R.filter(c=>!has(c))])};
+load();
+</script></body></html>

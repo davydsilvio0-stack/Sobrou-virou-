@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel do Sobrou, virou</title>
+<style>
+:root{color-scheme:light dark}body{font:17px/1.5 system-ui,sans-serif;max-width:32rem;margin:auto;padding:1rem}
+input,textarea,select,button{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin-top:.5rem}
+button{font-weight:700}
+</style></head><body>
+<h1>Painel do site</h1>
+<p>Preencha, gere o código, copie e cole no final do index.html no GitHub.</p>
+<h2>Publicar aviso</h2>
+<input id="aviso" placeholder="Texto do aviso"><button id="ga">Gerar código do aviso</button>
+<h2>Publicar receita</h2>
+<form id="f">
+<input name="n" required placeholder="Nome do prato">
+<input name="i" required placeholder="Ingredientes, separados por vírgula">
+<input name="m" type="number" min="1" required placeholder="Minutos">
+<input name="p" type="number" min="1" required placeholder="Porções">
+<input name="q" required placeholder="Quantidades: 2 ovos, 1 xícara de leite">
+<textarea name="s" rows="4" required placeholder="Um passo por linha"></textarea>
+<select name="c" aria-label="Categoria"><option>Almoço</option><option>Café da manhã</option><option>Jantar</option><option>Lanche</option></select>
+<button>Gerar código da receita</button>
+</form>
+<textarea id="out" rows="6" readonly aria-label="Código gerado"></textarea>
+<button id="copy">Copiar código</button>
+<p id="msg" role="status"></p>
+<p><a href="https://github.com/davydsilvio0-stack/Sobrou-virou-/edit/main/index.html">Abrir o editor do site</a></p>
+<script>
+const $=id=>document.getElementById(id);
+const j=v=>JSON.stringify(v).replace(/</g,'\\u003c');
+const make=code=>{$('out').value='<scr'+'ipt>\n'+code+'\n</scr'+'ipt>';$('msg').textContent='Código gerado. Toque em Copiar.'};
+$('ga').onclick=()=>{const t=$('aviso').value.trim();if(!t)return $('msg').textContent='Escreva o aviso.';
+make(`{const a=document.createElement('article');a.textContent=${j('📢 '+t)};document.querySelector('h1').after(a)}`)};
+$('f').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),n=d.n.trim();
+const r=[n,d.i.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),`${d.m} min, rende ${d.p} porções`,d.q,d.s.split('\n').filter(x=>x.trim())];
+make(`R.push(${j(r)});CATS[${j(d.c)}].push(${j(n)});chips();week();show();`)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='Copiado.'}catch(e){$('out').select();$('msg').textContent='Segure no texto e copie.'}};
+</script>
+</body></html>

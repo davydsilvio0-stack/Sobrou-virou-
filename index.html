@@ -261,3 +261,35 @@ document.body.appendChild(d);
 d.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.1)',offset:.15},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1.3)'}],{duration:5000,fill:'forwards'}).onfinish=()=>d.remove();
 d.onclick=()=>d.remove();}
 </script>
+<script>
+{const API='https://api.github.com/repos/davydsilvio0-stack/Sobrou-virou-/contents/aviso.json';
+document.querySelectorAll('body>div,main>article').forEach(e=>{if(e.textContent.includes('Feliz Ano Novo'))e.remove()});
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const el=(tag,css,text)=>{const x=document.createElement(tag);x.style.cssText=css;x.textContent=text||'';return x};
+const show=t=>{const d=el('div','position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:1rem;text-align:center;font:700 2.8rem/1.2 Georgia,serif;color:#ffd45c;background:#000d;overflow-wrap:anywhere',t);document.body.appendChild(d);d.onclick=()=>d.remove();d.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)',offset:.15},{opacity:1,offset:.85},{opacity:0}],{duration:6000,fill:'forwards'}).onfinish=()=>d.remove()};
+const look=()=>fetch('aviso.json?'+Date.now()).then(r=>r.ok?r.json():null).then(a=>{if(a&&a.texto&&get('visto')!==String(a.id)){set('visto',a.id);show(a.texto)}}).catch(()=>{});
+look();setInterval(look,60000);
+if(location.hash==='#admin'||get('chave')){
+const gear=el('button','position:fixed;right:1rem;bottom:1rem;z-index:25','⚙️'),box=el('article','position:fixed;right:1rem;bottom:5rem;width:min(20rem,90vw);z-index:25;border:2px solid var(--line)');
+const msg=el('input','','');msg.placeholder='Escreva o aviso';
+const key=el('input','','');key.type='password';key.placeholder='Chave do GitHub (só na 1ª vez)';
+const send=el('button','','Enviar aviso'),out=el('button','','Esquecer chave'),info=el('p','','');
+box.append(msg,key,send,out,info);box.hidden=true;document.body.append(gear,box);
+gear.onclick=()=>{box.hidden=!box.hidden;key.hidden=!!get('chave')};
+out.onclick=()=>{set('chave','');key.hidden=false;info.textContent='Chave apagada deste aparelho.'};
+send.onclick=async()=>{
+const k=get('chave')||key.value.trim(),t=msg.value.trim();
+if(!k||!t){info.textContent='Preencha o aviso e a chave.';return}
+info.textContent='Enviando...';send.disabled=true;
+try{const h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'};
+const old=await fetch(API,{headers:h,cache:'no-store'});
+if(!old.ok&&old.status!==404)throw old.status;
+const body={message:'Novo aviso',content:btoa(unescape(encodeURIComponent(JSON.stringify({id:Date.now(),texto:t}))))};
+if(old.ok)body.sha=(await old.json()).sha;
+const r=await fetch(API,{method:'PUT',headers:h,body:JSON.stringify(body)});
+if(!r.ok)throw r.status;
+set('chave',k);key.value=msg.value='';key.hidden=true;info.textContent='Enviado! Aparece em 1 a 3 minutos.';
+}catch(e){info.textContent='Não enviou. Confira a chave e a internet. ('+e+')'}
+send.disabled=false};
+}}
+</script>

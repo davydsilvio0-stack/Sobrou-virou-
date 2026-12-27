@@ -73,7 +73,7 @@ if(wd===2){const a=3+day%7,b=4+day%9,c=1+day%13;theme='🔢 Matemática';item=[`
 if(wd===3){theme='⚽ Futebol';item=wrap(FUT,week)}
 if(wd===4){theme='🌎 Geografia';item=wrap(GEO,week)}
 if(wd===5){theme='🔬 Ciências';item=wrap(CIE,week)}
-let minha=null;try{const x=new XMLHttpRequest();x.open('GET','charadas.json?'+Date.now(),false);x.send();if(x.status===200){const l=JSON.parse(x.responseText);if(l.length)minha=wrap(l,day-first)}}catch(e){}
+let minha=null;try{let x=new XMLHttpRequest();x.open('GET','https://api.github.com/repos/davydsilvio0-stack/Sobrou-virou-/contents/charadas.json?'+Date.now(),false);x.setRequestHeader('Accept','application/vnd.github.raw+json');x.send();if(x.status!==200){x=new XMLHttpRequest();x.open('GET','charadas.json?'+Date.now(),false);x.send()}if(x.status===200){const l=JSON.parse(x.responseText);if(l.length)minha=wrap(l,day-first)}}catch(e){}
 if(minha)theme='🧩 Charada';
 const [q,ans]=minha||item;
 let s={day:0,tries:0,done:false,won:false,streak:0,last:0,played:0,wins:0,best:0,hint:false};

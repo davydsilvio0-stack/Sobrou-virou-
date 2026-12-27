@@ -93,3 +93,7 @@ document.querySelector('main').style.padding='1rem';
 {const c=document.createElement('div');c.textContent='🧠';c.setAttribute('aria-hidden','true');c.style.cssText='width:6.5rem;height:6.5rem;margin:1rem auto 0;border-radius:50%;display:grid;place-items:center;font-size:3.8rem;background:var(--card);box-shadow:0 0 30px var(--main)';document.querySelector('h1').before(c);c.animate([{transform:'scale(1)'},{transform:'scale(1.08)'}],{duration:1400,iterations:Infinity,direction:'alternate'})}
 </script>
 </body></html>
+<script>
+for(let i=0;i<8;i++){const b=document.createElement('span');b.textContent='🧠';b.style.cssText='position:fixed;pointer-events:none;font-size:2rem;top:'+(8+Math.floor(i/2)*24)+'%;'+(i%2?'right':'left')+':2px';document.body.appendChild(b);b.animate([{transform:'translateY(-10px) rotate(-12deg)'},{transform:'translateY(10px) rotate(12deg)'}],{duration:1500+i*150,iterations:Infinity,direction:'alternate'})}
+document.querySelector('main').style.padding='1rem 2.6rem';
+</script>
